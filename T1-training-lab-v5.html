@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>T1 Training Lab: SendGrid &amp; Microsoft Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3ECDD; --grid:#E6DBC3; --surface:#FBF7EE; --surface-2:#F1E8D4; --ink:#1B2A21; --muted:#56614F; --line:#D9CBA8;
+  --forest:#13241B; --forest-2:#1D3527; --on-forest:#F3ECDD; --on-forest-muted:#B7C3B4;
+  --gold:#C9A24A; --gold-hi:#E3C77F; --on-gold:#13241B; --accent:#7A5714;
+  --red:#A63A26; --red-soft:#F4DDD4; --green:#2D7048; --green-soft:#DCEBDD; --amber-soft:#F6E7C4;
+  --shadow:0 1px 0 #00000008, 0 10px 28px -18px #2B1E0566;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A13; --grid:#16271D; --surface:#16281E; --surface-2:#1C3226; --ink:#ECE6D6; --muted:#A8B4A6; --line:#2C4636;
+    --forest:#0A140E; --forest-2:#15281D; --on-forest:#F3ECDD; --on-forest-muted:#A3B1A1;
+    --gold:#D4AF61; --gold-hi:#E8CE8E; --on-gold:#13241B; --accent:#E0BE72;
+    --red:#F08F78; --red-soft:#3A1F18; --green:#7FCB9A; --green-soft:#16301F; --amber-soft:#33290F;
+    --shadow:0 10px 28px -18px #000000AA;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A13; --grid:#16271D; --surface:#16281E; --surface-2:#1C3226; --ink:#ECE6D6; --muted:#A8B4A6; --line:#2C4636;
+  --forest:#0A140E; --forest-2:#15281D; --on-forest:#F3ECDD; --on-forest-muted:#A3B1A1;
+  --gold:#D4AF61; --gold-hi:#E8CE8E; --on-gold:#13241B; --accent:#E0BE72;
+  --red:#F08F78; --red-soft:#3A1F18; --green:#7FCB9A; --green-soft:#16301F; --amber-soft:#33290F;
+  --shadow:0 10px 28px -18px #000000AA;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px;
+  font-family:"Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--forest)}
+.serif{font-family:"DM Serif Display",Georgia,"Times New Roman",serif;font-weight:400}
+.cond{font-family:Oswald,"Arial Narrow","Roboto Condensed",Arial,sans-serif;letter-spacing:.08em}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.005em;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--forest);color:var(--on-forest);border-bottom:4px solid var(--gold)}
+.top-inner{max-width:1320px;margin:0 auto;padding:16px 28px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px}
+.brand{display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-right:auto}
+.seal{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:"DM Serif Display",Georgia,serif;font-size:22px;flex:none}
+.brand b{display:block;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:24px;line-height:1.1}
+.brand span{font-size:13px;color:var(--on-forest-muted)}
+.who{font-size:13px;color:var(--on-forest-muted);padding-bottom:14px}
+.who b{color:var(--on-forest)}
+.progress{display:flex;align-items:center;gap:10px;padding-bottom:14px;font-size:13px;color:var(--on-forest-muted)}
+.bar{width:140px;height:8px;border-radius:4px;background:#2A4334;overflow:hidden;border:1px solid #3B5A47}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));width:0;transition:width .5s ease}
+.progress strong{color:var(--on-forest);font-weight:700}
+nav.tabs{width:100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;color:var(--on-forest-muted);text-decoration:none;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px 12px;border-bottom:3px solid transparent;margin-bottom:-4px}
+nav.tabs a:hover{color:var(--on-forest)}
+nav.tabs a[aria-current="page"]{color:var(--gold);border-bottom-color:var(--gold)}
+nav.tabs a .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;margin-right:7px;letter-spacing:0}
+
+main{max-width:1320px;margin:0 auto;padding:28px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- section opener ---------- */
+.opener{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:24px;align-items:end;margin:0 0 24px}
+@media (max-width:900px){.opener{grid-template-columns:1fr}}
+.opener .kick{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:.16em;color:var(--accent);margin:0 0 6px}
+.opener h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
+.opener .rule{width:96px;height:3px;background:var(--gold);margin:14px 0 12px}
+.opener p.say{margin:0;color:var(--muted);max-width:68ch}
+.howto{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:0;list-style:none;counter-reset:h}
+.howto li{display:flex;gap:10px;align-items:flex-start;font-size:15px;max-width:72ch}
+.howto li::before{counter-increment:h;content:counter(h);flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--on-gold);font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.plaque{background:linear-gradient(135deg,#E3C77F,#C39A45);color:#13241B;border:2px solid #7A5714;border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.plaque .pl{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:700;letter-spacing:.12em;font-size:13px;margin:0 0 4px}
+.plaque p{margin:0;font-size:15px;line-height:1.4}
+
+/* ---------- lab layout ---------- */
+.lab{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:960px){.lab{grid-template-columns:1fr}}
+.cases{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.case-list{display:flex;gap:6px;padding:12px;border-bottom:1.5px solid var(--line);flex-wrap:wrap;background:var(--surface-2)}
+.case-tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.case-tab[aria-pressed="true"]{border-color:var(--gold);background:var(--forest);color:var(--on-forest)}
+.case-tab .tick{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;background:var(--line);color:transparent}
+.case-tab.done .tick{background:var(--gold);color:var(--on-gold)}
+.case-body{padding:20px}
+.case-meta{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:13px;letter-spacing:.1em;color:var(--accent);margin-bottom:6px;text-transform:uppercase}
+.case-body h2{font-size:24px;margin:0 0 12px;line-height:1.15}
+.quote{position:relative;background:var(--surface-2);border-radius:10px;padding:12px 14px 12px 40px;margin:0 0 14px;font-size:15px}
+.quote::before{content:"“";position:absolute;left:12px;top:-2px;font-family:"DM Serif Display",Georgia,serif;font-size:42px;color:var(--gold)}
+.facts{font-size:14px;color:var(--muted);margin:0 0 16px;padding:0;list-style:none}
+.facts li{padding:2px 0}
+.ask{font-weight:700;margin:0 0 10px;font-size:15px}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.4}
+.choice:hover{border-color:var(--gold)}
+.choice.right{border-color:var(--green);background:var(--green-soft)}
+.choice.wrong{border-color:var(--red);background:var(--red-soft)}
+.fb{margin-top:12px;border-radius:10px;padding:0;font-size:14.5px;line-height:1.45;display:none}
+.fb.show{display:block;padding:12px 14px}
+.fb.good{background:var(--green-soft);border-left:4px solid var(--green)}
+.fb.bad{background:var(--red-soft);border-left:4px solid var(--red)}
+.fb.part{background:var(--amber-soft);border-left:4px solid var(--gold)}
+.task{border:1.5px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:14.5px;background:var(--surface-2)}
+.task.done{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.next{margin-top:14px;border:none;background:var(--forest);color:var(--on-forest);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 2px var(--gold)}
+.next:hover{background:var(--forest-2)}
+
+/* ---------- simulated tools (always light, like the real tools) ---------- */
+.tool{border-radius:14px;overflow:hidden;border:3px solid var(--forest);box-shadow:var(--shadow);background:#FFFFFF;color:#1F2A33;color-scheme:light}
+.tool-bar{background:var(--forest);color:#F3ECDD;display:flex;align-items:center;gap:10px;padding:8px 14px}
+.tool-bar .dots{display:flex;gap:6px}
+.tool-bar .dots i{width:10px;height:10px;border-radius:50%;background:#46654F;display:block}
+.tool-bar b{font-family:Oswald,"Arial Narrow",Arial,sans-serif;letter-spacing:.1em;font-size:13px;font-weight:600;text-transform:uppercase}
+.tool-bar .tag{margin-left:auto;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:11px;letter-spacing:.12em;background:#C9A24A;color:#13241B;border-radius:4px;padding:2px 8px;font-weight:700}
+.tool-main{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:560px}
+@media (max-width:640px){.tool-main{grid-template-columns:1fr}}
+.side{background:#F4F5F7;border-right:1px solid #E1E4E8;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.side .grp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7680;padding:10px 10px 4px}
+.side .ghost{font-size:13px;color:#9AA3AB;padding:5px 10px}
+.side button{border:none;background:transparent;text-align:left;font-size:13.5px;padding:7px 10px;border-radius:6px;color:#2B3640;font-weight:600}
+.side button:hover{background:#E8EBEF}
+.side button[aria-current="true"]{background:#E3EEFB;color:#1A64B8}
+.pane{padding:18px 20px;min-width:0;background:#FFFFFF;color:#1F2A33}
+.pane h3{font-family:"Source Sans 3","Segoe UI",Arial,sans-serif;font-weight:700;font-size:22px;margin:0 0 4px;color:#1F2A33}
+.pane .sub{margin:0 0 12px;font-size:13.5px;color:#5C6873}
+.pane input{background:#FFFFFF;color:#1F2A33}
+.search{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.search label{flex:1;min-width:220px;display:flex;flex-direction:column;font-size:12px;color:#5C6873;font-weight:600}
+.search input{border:1.5px solid #C9D0D7;border-radius:6px;padding:8px 10px;font-size:14px;margin-top:3px}
+.go{border:none;background:#1A82E2;color:#FFFFFF;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px;align-self:flex-end}
+.ranges{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.ranges button{border:1.5px solid #C9D0D7;background:#FFFFFF;color:#3A4651;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.ranges button[aria-pressed="true"]{border-color:#1A82E2;color:#1A64B8;background:#EEF5FD}
+.scroll{overflow-x:auto}
+.pane table{width:100%;border-collapse:collapse;font-size:13.5px;color:#1F2A33}
+.pane th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#6B7680;padding:8px;border-bottom:1.5px solid #E1E4E8;white-space:nowrap}
+.pane td{padding:9px 8px;border-bottom:1px solid #EEF0F2;vertical-align:top}
+.pane .num{text-align:right}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#F7F9FB}
+tr.click.sel td{background:#EEF5FD}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.s-delivered{color:#1E7A45}
+.s-notdel{color:#C0392B}
+.msgcell b{display:block;font-weight:700}
+.msgcell span{color:#5C6873;font-size:12.5px}
+.empty{padding:18px;border:1.5px dashed #C9D0D7;border-radius:8px;color:#5C6873;font-size:13.5px}
+.detail{margin-top:16px;border:1.5px solid #D6DBE0;border-radius:10px;padding:14px 16px;background:#FBFCFD}
+.detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.detail-head h4{margin:0;font-size:17px}
+.icon-btn{border:1.5px solid #C9D0D7;background:#FFFFFF;color:#2B3640;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.detail dl{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;margin:0 0 12px;font-size:13.5px}
+.detail dt{color:#6B7680;font-weight:600}
+.detail dd{margin:0;word-break:break-word}
+.evhist{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7680;margin:0 0 6px}
+.blocks{display:flex;flex-direction:column;gap:10px}
+.blk{border:1.5px solid #E1E4E8;border-radius:8px;overflow:hidden;background:#FFFFFF}
+.blk .bh{background:#F4F5F7;padding:7px 12px;font-size:13px;font-weight:700;word-break:break-word}
+.blk .er{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-top:1px solid #EEF0F2;font-size:13px}
+.blk .er b.good{color:#1E7A45}
+.blk .er b.bad{color:#C0392B}
+.blk .er span{color:#6B7680;white-space:nowrap}
+.blk .note{padding:6px 12px 10px;font-size:12.5px;color:#3A4651}
+.blk .resp{margin:0 12px 10px;padding:8px 10px;border-left:4px solid #C0392B;background:#FCEDEA;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#7A2418;word-break:break-word}
+.blk.gone{border-style:dashed;opacity:.75}
+.blk.gone .bh{background:#FFFFFF;color:#8B949C;text-decoration:line-through}
+.blk.gone .bh em{text-decoration:none;font-style:normal;margin-left:8px;font-size:11px;letter-spacing:.06em;color:#C0392B;background:#FCEDEA;border-radius:999px;padding:1px 8px;display:inline-block}
+.note{font-size:12.5px;color:#5C6873;margin-top:10px}
+.supp-bar{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.supp-bar input{flex:1;min-width:220px;border:1.5px solid #C9D0D7;border-radius:6px;padding:8px 10px;font-size:14px}
+.sel-wrap{position:relative}
+.sel-btn{border:1.5px solid #1A82E2;background:#FFFFFF;color:#1A64B8;border-radius:6px;padding:7px 12px;font-weight:700;font-size:13.5px}
+.sel-btn:disabled{border-color:#C9D0D7;color:#9AA3AB;cursor:not-allowed}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:#FFFFFF;border:1.5px solid #D6DBE0;border-radius:8px;box-shadow:0 10px 24px -10px #00000040;z-index:3;min-width:230px;padding:4px}
+.menu button{display:block;width:100%;text-align:left;border:none;background:transparent;padding:8px 10px;border-radius:6px;font-size:13.5px;color:#2B3640}
+.menu button:hover{background:#F4F5F7}
+.menu .danger{color:#C0392B;font-weight:700}
+.ck{width:34px}
+.ck input{width:17px;height:17px;accent-color:#1A82E2}
+.toast{min-height:1.2em;font-size:13.5px;color:#1E6E3F;margin:10px 0 0}
+.allt{border:1.5px solid #C9D0D7;border-radius:6px;padding:7px 12px;font-size:13px;color:#3A4651;background:#FFFFFF}
+/* teams portal */
+.tm-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.split{position:relative;display:flex}
+.split .main{border:none;background:#1A6FC9;color:#FFFFFF;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:6px 0 0 6px}
+.split .arrow{border:none;border-left:1px solid #5B9BE0;background:#1A6FC9;color:#FFFFFF;font-weight:700;padding:8px 10px;border-radius:0 6px 6px 0}
+.exp{border:1.5px solid #C9D0D7;background:#FFFFFF;border-radius:5px;width:26px;height:26px;font-size:11px;line-height:1;color:#2B3640}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+.dot.ok{background:#3CB371}
+.dot.bad{background:#E0332B}
+.calls{font-weight:700;letter-spacing:-.1em}
+.calls .ok{color:#3CB371}
+.calls .bad{color:#E0332B}
+tr.form-row > td{background:#FAFBFC;padding:14px 12px 16px}
+.fsec{font-weight:700;font-size:15px;margin:2px 0 8px;color:#1F2A33}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-bottom:10px}
+@media (max-width:720px){.fields{grid-template-columns:1fr}}
+.fields label{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;color:#4A5662;gap:4px}
+.fields input{border:1.5px solid #C9D0D7;border-radius:6px;padding:7px 10px;font-size:14px}
+.lockv{border:1.5px solid #DDE1E5;background:#EEF0F2;border-radius:6px;padding:7px 10px;font-size:14px;color:#5C6873}
+.withdom{display:flex}
+.withdom input{flex:1;border-radius:6px 0 0 6px;min-width:0}
+.withdom span{border:1.5px solid #C9D0D7;border-left:none;background:#EEF0F2;border-radius:0 6px 6px 0;padding:7px 10px;font-size:13px;color:#5C6873;white-space:nowrap}
+.linkbtn{border:none;background:none;color:#1A6FC9;font-weight:700;font-size:13px;padding:2px 0;text-align:left}
+.policy{font-size:13px;color:#4A5662;display:flex;gap:6px;align-items:center;margin:0 0 12px}
+.edit-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.edit-actions .trash{margin-right:auto;border:1.5px solid #C9D0D7;background:#FFFFFF;border-radius:6px;padding:6px 12px;color:#6B7680}
+.save{border:none;background:#1A6FC9;color:#FFFFFF;font-weight:700;border-radius:6px;padding:8px 16px;font-size:14px}
+.pane .save{background:#1A6FC9}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13.5px;margin:0 0 10px}
+.kv dt{color:#6B7680;font-weight:600}
+.kv dd{margin:0}
+.warn-line{color:#B03A2E;font-weight:600}
+.nms-details{margin-top:14px;padding:14px 12px;background:#FAFBFC;border:1px solid #E1E4E8;border-radius:8px}
+.nms-kv{grid-template-columns:170px 1fr}
+.nms-key{font-size:14px;font-weight:700;background:#FFF4D6;border:1.5px solid #D9A93A;border-radius:6px;padding:3px 8px;color:#1F2A33;user-select:all}
+.nms-newkey{border-color:#B03A2E;color:#B03A2E}
+pre.out{white-space:pre-wrap;word-break:break-word;background:#F4F5F7;border:1px solid #E1E4E8;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:0;color:#1F2A33}
+.s-ok{color:#1E7A45}
+.s-failed{color:#C0392B}
+
+/* ---------- scenarios ---------- */
+.scen-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:24px;max-width:860px;box-shadow:var(--shadow)}
+.trail{display:flex;gap:6px;margin-bottom:16px}
+.trail i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.trail i.on{background:var(--gold)}
+.say{font-family:"DM Serif Display",Georgia,serif;font-size:21px;line-height:1.35;margin:0 0 16px}
+.finish{background:var(--forest);color:var(--on-forest);border-radius:12px;padding:18px 20px;border:2px solid var(--gold)}
+.finish h3{font-size:26px;color:var(--gold);margin:0 0 6px}
+
+/* ---------- escalate game ---------- */
+.game{max-width:820px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border:2px solid var(--gold);border-radius:50%;opacity:.35}
+.count{display:flex;justify-content:space-between;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:13px;letter-spacing:.12em;color:var(--accent);margin-bottom:12px;text-transform:uppercase}
+.card .case{font-family:"DM Serif Display",Georgia,serif;font-size:23px;line-height:1.35;margin:0 0 20px}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vote button{border-radius:12px;padding:16px;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;letter-spacing:.08em;font-size:17px;text-transform:uppercase;border:2px solid var(--line);background:var(--surface-2)}
+.vote .solve{border-color:var(--green);color:var(--green)}
+.vote .esc{border-color:var(--red);color:var(--red)}
+.vote button:disabled{cursor:default;opacity:.55}
+.vote .pick-right{opacity:1 !important;background:var(--green-soft)}
+.vote .pick-wrong{opacity:1 !important;background:var(--red-soft)}
+
+/* ---------- results ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:0 0 20px}
+.stat{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center}
+.stat .ring{width:58px;height:58px;border-radius:50%;border:2.5px solid var(--gold);display:grid;place-items:center;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:700;font-size:18px;flex:none;color:var(--ink)}
+.stat span{font-size:14px;color:var(--muted)}
+.send{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:20px;margin:0 0 20px;box-shadow:var(--shadow)}
+.send h3{font-size:22px;margin:0 0 6px}
+.send p{margin:0 0 12px;color:var(--muted)}
+.send-actions{display:flex;gap:10px;flex-wrap:wrap}
+.primary{border:none;background:var(--forest);color:var(--on-forest);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:inset 0 0 0 2px var(--gold)}
+.ghostbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:700}
+.restab table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border-radius:12px;overflow:hidden}
+.restab th{text-align:left;background:var(--forest);color:var(--on-forest);font-family:Oswald,"Arial Narrow",Arial,sans-serif;letter-spacing:.08em;font-weight:600;font-size:12.5px;text-transform:uppercase;padding:9px 10px}
+.restab td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.reset{margin-top:18px;border:none;background:none;color:var(--red);font-weight:700;text-decoration:underline;padding:0}
+.msg{min-height:1.2em;font-size:14px;color:var(--green);margin:10px 0 0}
+
+/* ---------- start gate (cover) ---------- */
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;overflow:auto;
+  background-color:#13241B;background-image:linear-gradient(#1C3728 1px,transparent 1px),linear-gradient(90deg,#1C3728 1px,transparent 1px);background-size:44px 44px;color:#F3ECDD}
+.gate[hidden]{display:none}
+.cover{width:min(1040px,100%);border:2px solid #C9A24A80;outline:1px solid #C9A24A40;outline-offset:8px;border-radius:6px;padding:clamp(22px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;position:relative}
+@media (max-width:820px){.cover{grid-template-columns:1fr}}
+.cover .kick{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;letter-spacing:.2em;font-size:14px;color:#C9A24A;margin:0 0 14px}
+.cover h1{font-size:clamp(44px,7vw,84px);line-height:.95;margin:0 0 14px;color:#F3ECDD}
+.cover h1 span{color:#C9A24A;display:block}
+.cover .sub{font-size:19px;font-weight:600;margin:0 0 20px;color:#F3ECDD}
+.ribbon{display:inline-flex;align-items:center;gap:12px;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:600;letter-spacing:.12em;font-size:13px;color:#13241B}
+.ribbon::before,.ribbon::after{content:"";width:46px;height:2px;background:#C9A24A}
+.ribbon b{background:#C9A24A;border-radius:999px;padding:5px 14px}
+.inside{border:1.5px solid #C9A24A;border-radius:12px;padding:16px 18px;margin:22px 0 0;background:#172C21;list-style:none;display:grid;gap:8px;font-size:15px}
+.inside li{display:flex;gap:10px;align-items:center}
+.inside li i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid #C9A24A;color:#C9A24A;display:grid;place-items:center;font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:12px;flex:none}
+.gate-card{background:#F3ECDD;color:#1B2A21;border-radius:14px;padding:26px;align-self:center;border:3px solid #C9A24A;box-shadow:0 30px 60px -30px #000}
+.gate-card h2{font-size:30px;margin:0 0 6px;color:#13241B}
+.gate-card p{margin:0 0 16px;color:#56614F;font-size:14.5px}
+.gate-card label{display:flex;flex-direction:column;font-weight:700;font-size:13.5px;gap:5px;margin-bottom:12px}
+.gate-card input{border:1.5px solid #C9B48A;background:#FBF7EE;color:#1B2A21;border-radius:8px;padding:10px 12px;font-size:15px}
+.gate-card .err{color:#A63A26;font-size:13.5px;min-height:1.2em;margin-bottom:8px}
+.gate-card .go-lab{width:100%;border:none;background:#13241B;color:#F3ECDD;border-radius:999px;padding:13px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 2px #C9A24A}
+.gate-card .fine{font-size:12.5px;margin:12px 0 0}
+footer{max-width:1320px;margin:0 auto;padding:6px 28px 36px;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><div class="seal" aria-hidden="true">T1</div><div><b>T1 Training Lab</b><span>Field practice for SendGrid &amp; Microsoft Teams</span></div></div>
+    <div class="who">Participant: <b id="whoName">–</b></div>
+    <div class="progress" aria-live="polite"><div class="bar"><i id="barFill"></i></div><span><strong id="solvedCount">0</strong> of <span id="totalCount">10</span> tickets solved</span></div>
+    <nav class="tabs" aria-label="Lab sections">
+      <a href="#sendgrid" data-view="sendgrid"><span class="n">1</span>SendGrid practice</a>
+      <a href="#teams" data-view="teams"><span class="n">2</span>Teams practice</a>
+      <a href="#scenarios" data-view="scenarios"><span class="n">3</span>Ticket scenarios</a>
+      <a href="#escalate" data-view="escalate"><span class="n">4</span>Solve or escalate?</a>
+      <a href="#results" data-view="results"><span class="n">5</span>Results</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- SENDGRID -->
+  <section class="view" id="v-sendgrid">
+    <div class="opener">
+      <div>
+        <p class="kick">PRACTICE 1 · SENDGRID</p>
+        <h1>Follow the email trail</h1>
+        <div class="rule"></div>
+        <ol class="howto">
+          <li>Read the ticket, then search the customer’s address in “To email address”.</li>
+          <li>Click an email and read its Event History, all the way down to the last event.</li>
+          <li>Choose what you’d do. Some fixes must be done in Suppressions before the ticket closes.</li>
+        </ol>
+      </div>
+      <div class="plaque"><p class="pl">DID YOU KNOW?</p><p>The list only says Delivered or Not Delivered. A green Delivered can be followed by a red Blocked, so always read the last event.</p></div>
+    </div>
+    <div class="lab">
+      <div class="cases" id="sgCases"></div>
+      <div class="tool">
+        <div class="tool-bar"><span class="dots"><i></i><i></i><i></i></span><b>SendGrid</b><span class="tag">PRACTICE DATA</span></div>
+        <div class="tool-main">
+          <div class="side" id="sgSide">
+            <div class="ghost">Dashboard</div>
+            <div class="ghost">Stats</div>
+            <div class="grp">Activity</div>
+            <button data-sg="activity">Activity Feed</button>
+            <div class="grp">Suppressions</div>
+            <div class="ghost">Global Unsubscribes</div>
+            <button data-sg="bounces">Bounces</button>
+            <div class="ghost">Spam Reports</div>
+            <button data-sg="blocks">Blocks</button>
+            <div class="ghost">Invalid</div>
+          </div>
+          <div class="pane" id="sgPane"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section class="view" id="v-teams">
+    <div class="opener">
+      <div>
+        <p class="kick">PRACTICE 2 · MICROSOFT TEAMS</p>
+        <h1>Check the form, then the sync</h1>
+        <div class="rule"></div>
+        <ol class="howto">
+          <li>Red Registration dot? Expand the user with ▶ and fix the form until it turns green.</li>
+          <li><span>Need the password? Open <b>NMS › User Devices</b>, click the device ending in <code>ms</code> and copy its <b>Authentication Key</b>.</span></li>
+          <li>Sync problem? Open ▾ next to the blue Sync Now button and choose Show Sync History.</li>
+          <li>Read the Advice and the “with roles” line, then check Account → Administrative Users.</li>
+        </ol>
+      </div>
+      <div class="plaque"><p class="pl">DID YOU KNOW?</p><p>Neither T1 nor T2 can run a sync. Only the customer’s admins can, and their Microsoft account needs an admin role.</p></div>
+    </div>
+    <div class="lab">
+      <div class="cases" id="tmCases"></div>
+      <div class="tool">
+        <div class="tool-bar"><span class="dots"><i></i><i></i><i></i></span><b id="tmToolName">net2phone portal · North Peak Builders</b><span class="tag">PRACTICE DATA</span></div>
+        <div class="tool-main">
+          <div class="side" id="tmSide">
+            <div class="ghost">Getting Started</div>
+            <div class="ghost">Services</div>
+            <button data-tm="users">Users</button>
+            <div class="grp">Account</div>
+            <button data-tm="admins">Administrative Users</button>
+            <div class="ghost">Audit</div>
+            <div class="ghost">Developers</div>
+            <div class="grp">NMS (separate tool)</div>
+            <button data-tm="nms">User Devices</button>
+          </div>
+          <div class="pane" id="tmPane"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section class="view" id="v-scenarios">
+    <div class="opener">
+      <div>
+        <p class="kick">PRACTICE 3 · TICKET SCENARIOS</p>
+        <h1>From the first call to the fix</h1>
+        <div class="rule"></div>
+        <p class="say">Each case unfolds as you go. A wrong turn doesn’t end the case: read why, then pick again.</p>
+      </div>
+      <div class="plaque"><p class="pl">TIP</p><p>Say your answer out loud before you click. It’s how you’ll sound on the real call.</p></div>
+    </div>
+    <div class="scen-pick" id="scenPick"></div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <!-- ESCALATE -->
+  <section class="view" id="v-escalate">
+    <div class="opener">
+      <div>
+        <p class="kick">PRACTICE 4 · YOUR CALL</p>
+        <h1>Solve it, or escalate it?</h1>
+        <div class="rule"></div>
+        <p class="say">Read each case and make the call before you click. A few of these really should go to T2, and knowing which ones is part of the job.</p>
+      </div>
+      <div class="plaque"><p class="pl">THE PATTERN</p><p>T1 escalates after every T1 check is done, and always with notes.</p></div>
+    </div>
+    <div class="game" id="game"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="view" id="v-results">
+    <div class="opener">
+      <div>
+        <p class="kick">WRAP-UP · RESULTS</p>
+        <h1>Your results</h1>
+        <div class="rule"></div>
+        <p class="say" id="resWho"></p>
+      </div>
+    </div>
+    <div class="stats" id="resStats"></div>
+    <div class="send">
+      <h3>Send your results to the facilitator</h3>
+      <p>When you’re done, download the results file and send it in Slack or by email. If downloads don’t work on this computer, copy the results and paste them in a message instead.</p>
+      <div class="send-actions">
+        <button class="primary" id="btnDownload">Download results file</button>
+        <button class="ghostbtn" id="btnCopy">Copy results</button>
+      </div>
+      <p class="msg" id="sendMsg" role="status"></p>
+    </div>
+    <div class="scroll restab" id="resTable"></div>
+    <button class="reset" id="btnReset">Start over for a new participant</button>
+  </section>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <div class="cover">
+    <div>
+      <p class="kick">NET2PHONE CANADA · TIER 1 SUPPORT</p>
+      <h1 class="serif">T1 TRAINING<span>LAB</span></h1>
+      <p class="sub">Field practice for SendGrid &amp; Microsoft Teams</p>
+      <div class="ribbon"><b>INDIVIDUAL · NOV 2026</b></div>
+      <ul class="inside">
+        <li><i>1</i>SendGrid practice: 6 tickets</li>
+        <li><i>2</i>Teams practice: 4 tickets</li>
+        <li><i>3</i>Ticket scenarios: 3 calls</li>
+        <li><i>4</i>Solve or escalate: 12 cards</li>
+      </ul>
+    </div>
+    <form class="gate-card" id="gateForm" novalidate>
+      <h2>Before you start</h2>
+      <p>This is an individual practice. Your results are saved on this computer as you go. At the end you’ll send them to the facilitator from the Results tab.</p>
+      <label>Your name<input id="gGroup" autocomplete="name" placeholder="Ana Rojas" required></label>
+      <div class="err" id="gErr" role="alert"></div>
+      <button class="go-lab" type="submit">Start the lab</button>
+      <p class="fine">Practice data only. Every name, address and password is invented.</p>
+    </form>
+  </div>
+</div>
+<footer>Practice data only. Names, addresses and passwords are invented, and screens are simplified copies of the real tools. Version 4 (individual), aligned with the T1 Field Guide deck of Dec 1, 2026: the Teams password is the NMS Authentication Key.</footer>
+<script>
+(function(){
+"use strict";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const SOLVED_KEY = "t1lab-v3-solo-solved", REC_KEY = "t1lab-v3-solo-record";
+
+/* ---------- progress ---------- */
+const solved = new Set();
+try { JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]").forEach(x => solved.add(x)); } catch(e){}
+/* ---------- result tracking ---------- */
+const blankRec = () => ({group:"", members:"", items:{}, scen:{}, game:{answers:[], done:false}});
+let rec = null;
+try { rec = JSON.parse(localStorage.getItem(REC_KEY) || "null"); } catch(e){}
+if (!rec || typeof rec !== "object") rec = blankRec();
+function saveRec(){ try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch(e){} }
+function item(id){ return rec.items[id] || (rec.items[id] = {wrong:0, first:null, start:null, end:null, pendingOk:false}); }
+function startTimer(id){ if (!rec.group) return; const it = item(id); if (!it.start){ it.start = Date.now(); saveRec(); } }
+function logAttempt(id, correct){
+  const it = item(id); if (it.end) return;
+  if (!it.start) it.start = Date.now();
+  if (it.first === null) it.first = !!correct;
+  if (!correct) it.wrong++;
+  saveRec();
+}
+function logSolved(id){ const it = item(id); if (it.end) return; if (!it.start) it.start = Date.now(); if (it.first === null) it.first = true; it.end = Date.now(); saveRec(); }
+function markSolved(id){
+  logSolved(id);
+  solved.add(id);
+  try { localStorage.setItem(SOLVED_KEY, JSON.stringify([...solved])); } catch(e){}
+  updateProgress();
+}
+let TOTAL = 10;
+function updateProgress(){
+  $("#solvedCount").textContent = solved.size;
+  $("#totalCount").textContent = TOTAL;
+  $("#barFill").style.width = (Math.min(solved.size, TOTAL)/TOTAL*100) + "%";
+}
+
+/* ---------- SENDGRID DATA ----------
+   Lab "today" is Nov 25, 2026. d = day of November (October days are negative: Oct 30 = -1).
+   Event History follows the T1 Guide: Received by SendGrid (Processed / Dropped) ->
+   Received by [customer mail server] (Delivered / Blocked + full response) -> Received by [mailbox] (Opened / Clicked). */
+const SENDER = "no-reply@net2phone.ca";
+const DROP_BOUNCE = "This email was not sent because the email address previously bounced. If you believe they should receive this type of email in the future, remove them from the Bounces suppression group.";
+const OUT_BS = "brightsmile-dental-ca.mail.protection.outlook.com";
+const OUT_LV = "lakeshore-vet-ca.mail.protection.outlook.com";
+const OUT_HL = "harbourlaw-ca.mail.protection.outlook.com";
+const GOOGLE = "aspmx.l.google.com";
+const dropped = t => ({sg:[["Dropped",t,"bad"]], note:DROP_BOUNCE, srv:null, box:"gone"});
+const delivered = (t, opened, clicked) => ({sg:[["Processed",t,"good"]], srv:[["Delivered",t,"good"]], box: opened ? [["Opened",opened,"good"]].concat(clicked?[["Clicked",clicked,"good"]]:[]) : "none"});
+const blocked = (t, resp, withDelivered) => ({sg:[["Processed",t,"good"]], srv:(withDelivered?[["Delivered",t,"good"]]:[]).concat([["Blocked",t,"bad"]]), resp, box:"gone"});
+const sgMessages = [
+  {id:"m1",d:24,to:"reception@brightsmile-dental.ca",server:OUT_BS,subject:"You have missed a call",status:"Not Delivered",date:"Nov 24, 2026, 9:42 AM",opens:0,clicks:0,flow:dropped("Nov 24, 9:42 AM")},
+  {id:"m2",d:22,to:"reception@brightsmile-dental.ca",server:OUT_BS,subject:"You have missed a call",status:"Not Delivered",date:"Nov 22, 2026, 2:15 PM",opens:0,clicks:0,flow:dropped("Nov 22, 2:15 PM")},
+  {id:"m3",d:14,to:"reception@brightsmile-dental.ca",server:OUT_BS,subject:"You have missed a call",status:"Delivered",date:"Nov 14, 2026, 11:03 AM",opens:1,clicks:0,flow:delivered("Nov 14, 11:03 AM","Nov 14, 11:20 AM")},
+  {id:"m4",d:20,to:"admin@northpeakbuilders.ca",server:GOOGLE,subject:"Your new net2phone Canada account",status:"Delivered",date:"Nov 20, 2026, 10:30 AM",opens:0,clicks:0,flow:delivered("Nov 20, 10:30 AM")},
+  {id:"m5",d:24,to:"frontdesk@lakeshore-vet.ca",server:OUT_LV,subject:"You have missed a call",status:"Not Delivered",date:"Nov 24, 2026, 4:51 PM",opens:0,clicks:0,
+   flow:blocked("Nov 24, 4:51 PM","Full response from the lakeshore-vet.ca server: 554 5.2.2 <frontdesk@lakeshore-vet.ca> mailbox is full (quota exceeded)",true)},
+  {id:"m6",d:24,to:"frontdesk@lakeshore-vet.ca",server:OUT_LV,subject:"You have missed a call",status:"Not Delivered",date:"Nov 24, 2026, 9:12 AM",opens:0,clicks:0,
+   flow:blocked("Nov 24, 9:12 AM","Full response from the lakeshore-vet.ca server: 554 5.2.2 <frontdesk@lakeshore-vet.ca> mailbox is full (quota exceeded)",true)},
+  {id:"m7",d:18,to:"frontdesk@lakeshore-vet.ca",server:OUT_LV,subject:"V-Mail from 6135550110 to 204",status:"Delivered",date:"Nov 18, 2026, 8:21 AM",opens:2,clicks:0,flow:delivered("Nov 18, 8:21 AM","Nov 18, 8:40 AM")},
+  {id:"m8",d:3,to:"billing@maplecpa.ca",server:GOOGLE,subject:"Your password recovery",status:"Delivered",date:"Nov 3, 2026, 4:05 PM",opens:1,clicks:1,flow:delivered("Nov 3, 4:05 PM","Nov 3, 4:06 PM","Nov 3, 4:06 PM")},
+  {id:"m9",d:21,to:"it@riverstone-logistics.ca",server:"mail.riverstone-logistics.ca",subject:"Your password recovery",status:"Not Delivered",date:"Nov 21, 2026, 12:10 PM",opens:0,clicks:0,
+   flow:blocked("Nov 21, 12:10 PM","Full response from the riverstone-logistics.ca server: 550 5.4.317 Message expired, cannot connect to remote server",false)},
+  {id:"m10",d:19,to:"it@riverstone-logistics.ca",server:"mail.riverstone-logistics.ca",subject:"Your password recovery",status:"Not Delivered",date:"Nov 19, 2026, 8:30 AM",opens:0,clicks:0,
+   flow:blocked("Nov 19, 8:30 AM","Full response from the riverstone-logistics.ca server: 521 Service unavailable",false)},
+  {id:"m11",d:24,to:"reception@harbourlaw.ca",server:OUT_HL,subject:"V-Mail from 4165550190 to 101",status:"Delivered",date:"Nov 24, 2026, 3:58 PM",opens:1,clicks:0,flow:delivered("Nov 24, 3:58 PM","Nov 24, 4:02 PM")},
+  {id:"m12",d:22,to:"reception@harbourlaw.ca",server:OUT_HL,subject:"V-Mail from 9055550144 to 101",status:"Delivered",date:"Nov 22, 2026, 10:12 AM",opens:1,clicks:0,flow:delivered("Nov 22, 10:12 AM","Nov 22, 10:30 AM")}
+];
+const sgSupp = {
+  bounces:[
+    {email:"reception@brightsmile-dental.ca",reason:"550 5.4.1 Recipient address rejected: Access denied",date:"2026/11/16 2:41pm"},
+    {email:"j.tremblay@oldco-mail.ca",reason:"550 5.1.1 The email account that you tried to reach does not exist (NoSuchUser)",date:"2026/11/09 1:04pm"},
+    {email:"frontdesk@pinecrest-clinic.ca",reason:"550 5.2.1 The email account that you tried to reach is inactive (DisabledUser)",date:"2026/11/02 12:57pm"}
+  ],
+  blocks:[
+    {email:"frontdesk@lakeshore-vet.ca",reason:"554 5.2.2 <frontdesk@lakeshore-vet.ca> mailbox is full (quota exceeded)",date:"2026/11/24 4:51pm"},
+    {email:"it@riverstone-logistics.ca",reason:"550 5.4.317 Message expired, cannot connect to remote server",date:"2026/11/21 12:10pm"},
+    {email:"info@cedar-dentl.ca",reason:"unable to get mx info: failed to get IPs from PTR record: lookup <nil>: unrecognized address",date:"2026/11/12 10:17am"}
+  ]
+};
+
+const sgTickets = [
+  {id:"sg1",num:"00481237",client:"Bright Smile Dental",title:"Missed-call emails stopped",
+   quote:"Our front desk hasn’t had a single missed-call email in about a week. Patients say they left messages and nobody called back. Our IT changed some email security settings recently.",
+   facts:["Contact: Dana, office manager","Address: <code>reception@brightsmile-dental.ca</code>"],
+   ask:"What’s the fix?",
+   choices:[
+     {t:"Ask them to check their spam and trash folders.",ok:false,fb:"Open one of the red emails: the Event History says Dropped. These emails never left SendGrid, so there’s nothing in their spam folder."},
+     {t:"Ask their IT to make sure they aren’t blocking net2phone.ca, and delete the address from Bounces.",ok:true,needs:"bounce:reception@brightsmile-dental.ca",
+      fbNeed:"Right call. Now do it: Suppressions → Bounces, search the address, tick its checkbox, open 1 Selected and choose Delete 1 Selected Bounce. Then choose this answer again.",
+      fb:"Solved. The Bounces reason is “Access denied”: their Outlook server started rejecting us on Nov 16, so SendGrid stopped trying. Deleting lets emails go out again, but only their IT can stop the rejection. If they don’t, the next email bounces and the address goes straight back on the list."},
+     {t:"Escalate to T2. Dropped emails need engineering.",ok:false,fb:"This is a T1 fix. A Dropped event that says “previously bounced” means the address is on the Bounces list, and you can remove it yourself."},
+     {t:"Tell the customer to wait 24 hours.",ok:false,fb:"Waiting won’t change anything. SendGrid keeps dropping emails to this address until someone removes it from the list."}
+   ]},
+  {id:"sg2",num:"00481302",client:"North Peak Builders",title:"Welcome email never arrived",
+   quote:"We signed up last week and never got the welcome email with our login details.",
+   facts:["Contact: Derek, owner","Address: <code>admin@northpeakbuilders.ca</code>"],
+   ask:"What do you tell the customer?",
+   choices:[
+     {t:"It was delivered to their Google mail server on Nov 20, with no block after it. Ask them to search spam and trash for net2phone, and have their IT allow @net2phone.ca.",ok:true,fb:"Solved. “Received by aspmx.l.google.com” then Delivered, and nothing after it, means their server accepted it: that’s where our part ends. Opened is empty, so it’s probably in spam or trash. The server name also tells you they use Google."},
+     {t:"Remove the address from the Bounces list.",ok:false,fb:"The address isn’t on any suppression list, and the email shows Delivered with no Blocked after it."},
+     {t:"Read the welcome email to them over the phone.",ok:false,fb:"SendGrid never shows the email body; you only see the subject and status. You can confirm when it was delivered."},
+     {t:"Escalate to T2.",ok:false,fb:"SendGrid shows a clean delivery. What’s left happens on the customer’s side, and you can walk them through it."}
+   ]},
+  {id:"sg3",num:"00481355",client:"Lakeshore Vet",title:"Missed-call emails stopped yesterday",
+   quote:"Since yesterday our front desk stopped getting missed-call emails. Our receptionist says the inbox was full, and she cleared it out this morning.",
+   facts:["Contact: Priya, practice manager","Address: <code>frontdesk@lakeshore-vet.ca</code>"],
+   ask:"Open the latest email. What do you do?",
+   choices:[
+     {t:"SendGrid says Delivered, so ask them to check spam and trash.",ok:false,fb:"Read down to the last event. Right after the green Delivered there’s a red Blocked, and the mailbox step is crossed out. The email never reached the inbox."},
+     {t:"The last event is Blocked: mailbox full. They’ve freed up space, so delete the address from Blocks.",ok:true,needs:"block:frontdesk@lakeshore-vet.ca",
+      fbNeed:"Right call. Now do it: Suppressions → Blocks, search the address, tick its checkbox, open 1 Selected and choose Delete 1 Selected Block. Then choose this answer again.",
+      fb:"Solved. The full response said “554 5.2.2 mailbox is full (quota exceeded)”. The customer fixed the cause, so deleting the address is the last step. Check that the next missed-call email shows Delivered with no Blocked after it."},
+     {t:"Delete the address from Bounces.",ok:false,fb:"It isn’t on Bounces. A Blocked event puts the address on the Blocks list. Dropped (“previously bounced”) is the Bounces one."},
+     {t:"Escalate to T2. Their server rejected our email.",ok:false,fb:"The full response tells you exactly why: the mailbox was full. The customer can fix that, and you can clean the list."}
+   ]},
+  {id:"sg4",num:"00481410",client:"Maple CPA",title:"Password recovery email from September",
+   quote:"Back in September one of our staff never got the password recovery email. Can you check what happened?",
+   facts:["Contact: Lucie, office administrator","Address: <code>billing@maplecpa.ca</code>"],
+   ask:"Search for it. What do you do?",
+   choices:[
+     {t:"Escalate to T2 to pull the older logs.",ok:false,fb:"The feed only keeps 30 days, and older emails don’t matter here. The useful question is whether emails reach this address now, and you can answer that yourself."},
+     {t:"Tell the customer the email was never sent.",ok:false,fb:"You don’t know that. The feed only goes back 30 days, so a September email wouldn’t appear either way."},
+     {t:"Explain the feed keeps 30 days, and confirm the Nov 3 password recovery email was delivered, opened and clicked, so delivery works now.",ok:true,fb:"Solved. You set the right expectation about the 30-day limit and showed the customer their emails arrive today."}
+   ]},
+  {id:"sg5",num:"00481488",client:"Riverstone Logistics",title:"Password recovery emails not arriving",
+   quote:"One of our users can’t reset their password. They asked for the email several times. Our mail server was down for a few days last week, but it’s been fine since Monday.",
+   facts:["Contact: Omar, IT","Address: <code>it@riverstone-logistics.ca</code>"],
+   ask:"What’s the fix?",
+   choices:[
+     {t:"Delete the address from Bounces.",ok:false,fb:"Read the last event: it’s Blocked, with their server’s full response. Blocked puts the address on the Blocks list, not Bounces."},
+     {t:"Delete the address from Blocks, then ask the user to request the password recovery email again.",ok:true,needs:"block:it@riverstone-logistics.ca",
+      fbNeed:"Right call. Now do it: Suppressions → Blocks, search the address, tick its checkbox, open 1 Selected and choose Delete 1 Selected Block. Then choose this answer again.",
+      fb:"Solved. Their server was down (521 Service unavailable, then Message expired), so the address landed on Blocks. Their server is back, so deleting it is enough. Ask the user to request a new email and confirm it shows Delivered."},
+     {t:"Ask their IT to allow @net2phone.ca.",ok:false,fb:"These emails were Blocked by a server that was down. Whitelisting helps when an email is Delivered with no block, but still missing."},
+     {t:"Escalate. Their server rejected us, so it’s a network problem.",ok:false,fb:"The outage is over, according to the customer. What’s left is the Blocks entry, and that’s a T1 fix."}
+   ]},
+  {id:"sg6",num:"00481533",client:"Harbour Law",title:"Voicemail emails without text",
+   quote:"We still get the voicemail emails with the audio file, but the written transcription stopped showing up.",
+   facts:["Contact: Sam, IT admin","Address: <code>reception@harbourlaw.ca</code>"],
+   ask:"Check the V-Mail emails. What’s next?",
+   choices:[
+     {t:"Ask their IT to allow @net2phone.ca.",ok:false,fb:"The emails arrive and get opened, audio and all. Whitelisting won’t bring back a transcription."},
+     {t:"The V-Mail emails are Delivered and opened, so delivery works. Check the transcription and language settings in NMS.",ok:true,fb:"Solved. SendGrid did its part. A missing transcription is a voicemail setting, not a delivery problem. Check transcription and language in NMS; changes can be made from NMS and Sonar."},
+     {t:"Escalate to T2. SendGrid is losing the transcription.",ok:false,fb:"SendGrid never changes what’s inside the email. The setting that makes the transcription is in NMS."},
+     {t:"Delete the address from Bounces.",ok:false,fb:"The address isn’t on any list, and every V-Mail email shows Delivered."}
+   ]}
+];
+
+const sgState = {ticket:0, view:"activity", typed:"", query:"", range:30, selected:null, deleted:new Set(), toast:"", picked:{}, suppQ:"", checked:new Set(), menu:false};
+
+function renderCases(rootSel, tickets, state){
+  const t = tickets[state.ticket];
+  const tabs = tickets.map((x,i)=>`<button class="case-tab ${solved.has(x.id)?"done":""}" aria-pressed="${i===state.ticket}" data-i="${i}"><span class="tick">✓</span>#${x.num.slice(-4)}</button>`).join("");
+  let body = `<div class="case-meta">Case ${esc(t.num)} · ${esc(t.client)}</div><h2>${esc(t.title)}</h2>
+    <p class="quote">${esc(t.quote)}</p><ul class="facts">${t.facts.map(f=>`<li>${f}</li>`).join("")}</ul>`;
+  if (t.task){
+    const done = solved.has(t.id);
+    body += `<p class="ask">${esc(t.ask)}</p><div class="task ${done?"done":""}">${done?"Solved. ":""}${esc(done?t.doneText:t.task)}</div>`;
+  } else {
+    const pick = state.picked[t.id];
+    body += `<p class="ask">${esc(t.ask)}</p><div class="choices">` + t.choices.map((c,i)=>{
+      let cls = "";
+      if (pick && pick.i===i) cls = pick.cls==="good" ? "right" : (pick.cls==="bad" ? "wrong" : "");
+      return `<button class="choice ${cls}" data-c="${i}">${esc(c.t)}</button>`;
+    }).join("") + `</div><div class="fb ${pick?"show "+pick.cls:""}" role="status">${pick?esc(pick.text):""}</div>`;
+  }
+  if (solved.has(t.id) && state.ticket < tickets.length-1) body += `<button class="next" data-next>Next ticket</button>`;
+  $(rootSel).innerHTML = `<div class="case-list">${tabs}</div><div class="case-body">${body}</div>`;
+  if ($(rootSel).closest(".view").classList.contains("on")) startTimer(t.id);
+}
+
+function sgChoose(i){
+  const t = sgTickets[sgState.ticket], c = t.choices[i];
+  if (!solved.has(t.id)){
+    const it = item(t.id);
+    if (!(c.ok && it.pendingOk)) logAttempt(t.id, c.ok);
+    if (c.ok && c.needs){ it.pendingOk = true; saveRec(); }
+  }
+  let cls, text;
+  if (!c.ok){ cls="bad"; text=c.fb; }
+  else if (c.needs && !sgState.deleted.has(c.needs)){ cls="part"; text=c.fbNeed; }
+  else { cls="good"; text=c.fb; markSolved(t.id); }
+  sgState.picked[t.id] = {i,cls,text};
+  renderSG();
+}
+
+const rangeLabel = {3:"Nov 23 – Nov 25, 2026", 7:"Nov 19 – Nov 25, 2026", 30:"Oct 27 – Nov 25, 2026"};
+function evRows(list){ return list.map(e=>`<div class="er"><b class="${e[2]}">${e[2]==="bad"?"✗":"✓"} ${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join(""); }
+function renderHistory(m){
+  const f = m.flow;
+  let h = `<div class="blk"><div class="bh">Received by SendGrid</div>${evRows(f.sg)}${f.note?`<div class="note">${esc(f.note)}</div>`:""}</div>`;
+  if (f.srv) h += `<div class="blk"><div class="bh">Received by ${esc(m.server)}</div>${evRows(f.srv)}${f.resp?`<div class="resp">${esc(f.resp)}</div>`:""}</div>`;
+  else h += `<div class="blk gone"><div class="bh">Received by ${esc(m.server)}<em>NOT REACHED</em></div></div>`;
+  if (f.box==="gone") h += `<div class="blk gone"><div class="bh">Received by ${esc(m.to)}<em>NOT REACHED</em></div></div>`;
+  else if (f.box==="none") h += `<div class="blk"><div class="bh">Received by ${esc(m.to)}</div><div class="note">No opens or clicks yet.</div></div>`;
+  else h += `<div class="blk"><div class="bh">Received by ${esc(m.to)}</div>${evRows(f.box)}</div>`;
+  return `<div class="blocks">${h}</div>`;
+}
+function renderSGPane(){
+  const p = $("#sgPane");
+  document.querySelectorAll("#sgSide button").forEach(b=>b.setAttribute("aria-current", b.dataset.sg===sgState.view));
+  if (sgState.view==="activity"){
+    const q = sgState.query.trim().toLowerCase();
+    const minDay = 25 - sgState.range + 1;
+    const rows = sgMessages.filter(m => m.d >= minDay && q && m.to.toLowerCase().includes(q)).sort((a,b)=>b.d-a.d);
+    let html = `<h3>Activity Feed</h3><p class="sub">Dates: ${rangeLabel[sgState.range]}. The feed keeps 30 days. Click an email to open its Event History.</p>
+      <form class="search" id="sgForm"><label>To email address<input id="sgSearch" type="search" value="${esc(sgState.typed)}" autocomplete="off"></label><button class="go" type="submit">Search</button></form>
+      <div class="ranges" role="group" aria-label="Date range">${[3,7,30].map(r=>`<button type="button" data-range="${r}" aria-pressed="${sgState.range===r}">Last ${r} Days</button>`).join("")}</div>`;
+    if (!q){
+      html += `<div class="scroll"><div class="empty">Type the customer’s email address in “To email address” and click Search.</div></div>`;
+    } else if (!rows.length){
+      html += `<div class="scroll"><div class="empty">No emails to “${esc(sgState.query)}” in this date range. Check the spelling, try Last 30 Days, and remember SendGrid only shows emails sent by Sonar: not Salesforce, not faxes.</div></div>`;
+    } else {
+      html += `<div class="scroll"><table><thead><tr><th>Status</th><th>Message</th><th class="num">Opens</th><th class="num">Clicks</th></tr></thead><tbody>` +
+        rows.map(m=>`<tr class="click ${sgState.selected===m.id?"sel":""}" tabindex="0" data-m="${m.id}"><td><span class="status ${m.status==="Delivered"?"s-delivered":"s-notdel"}">${m.status}</span></td><td class="msgcell"><b>To: ${esc(m.to)}</b><span>${esc(m.subject)} · ${esc(m.date)}</span></td><td class="num">${m.opens}</td><td class="num">${m.clicks}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    }
+    const sel = sgMessages.find(m=>m.id===sgState.selected);
+    if (sel){
+      html += `<div class="detail" id="sgDetail"><div class="detail-head"><h4>Email Information</h4><button class="icon-btn" data-close>Close</button></div>
+        <dl><dt>To</dt><dd>${esc(sel.to)}</dd><dt>From</dt><dd>${esc(SENDER)}</dd><dt>Subject</dt><dd>${esc(sel.subject)}</dd></dl>
+        <p class="evhist">Event History</p>${renderHistory(sel)}
+        <div class="note">You can see sender, recipient, subject and every event. The email body is never shown, for privacy.</div></div>`;
+    }
+    p.innerHTML = html;
+  } else {
+    const isB = sgState.view==="bounces", pre = isB ? "bounce:" : "block:", name = isB ? "Bounces" : "Blocks", one = isB ? "Bounce" : "Block";
+    const q = sgState.suppQ.trim().toLowerCase();
+    const list = sgSupp[sgState.view].filter(r=>!sgState.deleted.has(pre+r.email) && (!q || r.email.toLowerCase().includes(q)));
+    const n = sgState.checked.size;
+    const sub = isB
+      ? "Addresses that bounced. Their emails show Dropped (“previously bounced”) until the address is deleted."
+      : "Addresses whose server refused our email. The Blocked event shows the server’s full response.";
+    let html = `<div class="tm-top"><div><h3>${name}</h3><p class="sub">${sub}</p></div>
+        <div class="supp-bar" style="margin:0"><span class="allt">All Time</span><div class="sel-wrap"><button class="sel-btn" data-selmenu ${n?"":"disabled"} aria-expanded="${sgState.menu}">${n} Selected ▾</button>
+        ${sgState.menu && n ? `<div class="menu"><button class="danger" data-delsel>Delete ${n} Selected ${one}${n>1?"s":""}</button></div>` : ""}</div></div></div>
+      <div class="supp-bar"><input id="suppSearch" type="search" placeholder="Search by Email Address" value="${esc(sgState.suppQ)}" aria-label="Search by Email Address"></div>`;
+    if (!list.length) html += `<div class="scroll"><div class="empty">${q ? "No address on this list matches your search." : "No addresses on this list."}</div></div>`;
+    else html += `<div class="scroll"><table><thead><tr><th class="ck"></th><th>Email</th><th>Date</th><th>Reason</th></tr></thead><tbody>` +
+      list.map(r=>`<tr><td class="ck"><input type="checkbox" data-ck="${esc(r.email)}" ${sgState.checked.has(r.email)?"checked":""} aria-label="Select ${esc(r.email)}"></td><td style="color:#1A64B8;font-weight:600">${esc(r.email)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td>${esc(r.reason)}</td></tr>`).join("") + `</tbody></table></div>`;
+    html += `<p class="toast" role="status">${esc(sgState.toast)}</p>`;
+    p.innerHTML = html;
+    const s = $("#suppSearch");
+    s.addEventListener("input", e=>{ sgState.suppQ = e.target.value; const pos = e.target.selectionStart; renderSGPane(); const n2=$("#suppSearch"); n2.focus(); try{n2.setSelectionRange(pos,pos);}catch(_){} });
+  }
+}
+function renderSG(){ renderCases("#sgCases", sgTickets, sgState); renderSGPane(); }
+
+$("#sgCases").addEventListener("click", e=>{
+  const tab = e.target.closest(".case-tab"); if (tab){ sgState.ticket=+tab.dataset.i; renderSG(); return; }
+  const c = e.target.closest(".choice"); if (c){ sgChoose(+c.dataset.c); return; }
+  if (e.target.closest("[data-next]")){ sgState.ticket++; Object.assign(sgState,{typed:"",query:"",selected:null,view:"activity",suppQ:"",menu:false,toast:""}); sgState.checked.clear(); renderSG(); }
+});
+$("#sgSide").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  Object.assign(sgState,{view:b.dataset.sg, toast:"", menu:false, suppQ:""}); sgState.checked.clear(); renderSGPane();
+});
+$("#sgPane").addEventListener("submit", e=>{
+  if (e.target.id!=="sgForm") return;
+  e.preventDefault(); sgState.typed = $("#sgSearch").value; sgState.query = sgState.typed; sgState.selected=null; renderSGPane();
+});
+$("#sgPane").addEventListener("input", e=>{ if (e.target.id==="sgSearch") sgState.typed = e.target.value; });
+$("#sgPane").addEventListener("change", e=>{
+  const ck = e.target.closest("[data-ck]"); if (!ck) return;
+  if (ck.checked) sgState.checked.add(ck.dataset.ck); else sgState.checked.delete(ck.dataset.ck);
+  sgState.menu=false; sgState.toast=""; renderSGPane();
+});
+$("#sgPane").addEventListener("click", e=>{
+  const rg = e.target.closest("[data-range]"); if (rg){ sgState.range=+rg.dataset.range; sgState.selected=null; renderSGPane(); return; }
+  const row = e.target.closest("tr[data-m]");
+  if (row){ sgState.selected = row.dataset.m; renderSGPane(); const d=$("#sgDetail"); if(d) d.scrollIntoView({block:"nearest"}); return; }
+  if (e.target.closest("[data-close]")){ sgState.selected=null; renderSGPane(); return; }
+  if (e.target.closest("[data-selmenu]")){ sgState.menu=!sgState.menu; renderSGPane(); return; }
+  if (e.target.closest("[data-delsel]")){
+    const pre = sgState.view==="bounces"?"bounce:":"block:";
+    const gone = [...sgState.checked];
+    gone.forEach(em=>sgState.deleted.add(pre+em));
+    sgState.checked.clear(); sgState.menu=false;
+    sgState.toast = `Deleted ${gone.join(", ")}. SendGrid will send to ${gone.length>1?"these addresses":"this address"} again. If the reason is still there, the next email puts it back on the list.`;
+    renderSGPane();
+  }
+});
+$("#sgPane").addEventListener("keydown", e=>{
+  const row = e.target.closest("tr[data-m]");
+  if (row && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); sgState.selected=row.dataset.m; renderSGPane(); }
+});
+
+/* ---------- TEAMS DATA ----------
+   Form fields follow the real portal: Teams section (Select a User, Phone Number (Canada) locked, Calling Policy),
+   Versature PBX section (SIP Username = extension + ms with the customer domain, Auth Username empty,
+   Password hidden and changed with Set new password). */
+const DOMAIN = "northpeakbuilders.ca";
+const tmUsers = [
+  {id:"u1",name:"Jordan Lee",mail:"jlee",ext:"118",sip:"118ms",auth:"",pw:"a83f1c6d20",goodPw:"a83f1c6d20"},
+  {id:"u2",name:"Priya Shah",mail:"pshah",ext:"214",sip:"214",auth:"",pw:"5be07a91c4",goodPw:"5be07a91c4"},
+  {id:"u3",name:"Marc Roy",mail:"mroy",ext:"305",sip:"305ms",auth:"305",pw:"e09b3a5c71",goodPw:"c41d8f27e9"},
+  {id:"u4",name:"Hélène Martin",mail:"hmartin",ext:"122",sip:"122ms",auth:"",pw:"3f9a62b0d7",goodPw:"3f9a62b0d7"}
+];
+/* NMS (Versature) User Devices. The Teams password is the Authentication Key of the ms device.
+   Other devices of the same extension have their own keys and are distractors. Keys are invented. */
+const nmsDevices = [
+  {sys:"118",owner:"118",type:"Polycom VVX 311",key:"7e21c0b9f4"},
+  {sys:"118ms",owner:"118",type:"msteams.net2phone.com",key:"a83f1c6d20"},
+  {sys:"214m",owner:"214",type:"SONAR iPhone",key:"9d0e4b7a12"},
+  {sys:"214ms",owner:"214",type:"msteams.net2phone.com",key:"5be07a91c4"},
+  {sys:"305",owner:"305",type:"Polycom VVX 311",key:"b6f2d1e083"},
+  {sys:"305m",owner:"305",type:"SONAR iPhone",key:"2a7c9e04f1"},
+  {sys:"305ms",owner:"305",type:"msteams.net2phone.com",key:"c41d8f27e9"},
+  {sys:"305wp",owner:"305",type:"SONAR Phone (Chrome)",key:"f5038b6ad2"},
+  {sys:"122ms",owner:"122",type:"msteams.net2phone.com",key:"3f9a62b0d7"}
+];
+const tmAdmins = [
+  {name:"Derek Olsen",email:"derek@northpeakbuilders.ca",role:"Account Owner"},
+  {name:"Dana Ng",email:"d.ng@northpeakbuilders.ca",role:"Account Owner"},
+  {name:"Tom Silva",email:"tom.silva@northpeakbuilders.ca",role:"Account Owner"}
+];
+const TENANT = "'North Peak Builders' (a1b2c3d4-0000-4e00-9000-1234567890ab)";
+const ADVICE_DENIED = "Access denied, please run a manual sync with a user that has the global administrator role.";
+const outFail = (who, t) => `== General ==\n<${t}> Manual Sync running as user: ${who}\n<${t}> Connected to ${TENANT} with roles: <none>\n<${t}> WARNING: User does not have a sufficient role for Teams administration. One of the following is needed: Global Administrator, Skype for Business Administrator, Teams Administrator.\n<${t}> Found 5 users that have eligible licenses.\n== Setup - Domain Validation ==\n<${t}> Domain 'np27xk.AUSEA02.msteams.net2phone.com' verification confirmed.`;
+const outOk = (who, t, n) => `== General ==\n<${t}> Manual Sync running as user: ${who}\n<${t}> Connected to ${TENANT} with roles: Global Administrator, Billing Administrator\n<${t}> User has a sufficient role for Teams administration.\n<${t}> Found ${n} users that have eligible licenses.\n<${t}> Processed ${n} users (0 failed)\n== Setup - PSTN Usages ==\n<${t}> Confirmed Pstn Usage for net2phoneTeams-USE`;
+const tmSync = [
+  {id:"7c41e0a2-58d3-4b6e-9f10-2a6b8c4d1e01",date:"Nov 25 2026, 08:05:12",service:"Teams",type:"Manual",state:"Failed",advice:ADVICE_DENIED,out:outFail("tom.silva@northpeakbuilders.ca","08:04:58")},
+  {id:"5b20f9c7-1a4e-4d2b-8e3f-6c7d9a0b2f12",date:"Nov 25 2026, 07:41:30",service:"Teams",type:"Manual",state:"Failed",advice:ADVICE_DENIED,out:outFail("tom.silva@northpeakbuilders.ca","07:41:16")},
+  {id:"2e9d4c18-7f6a-4a51-b3c2-0d8e1f5a6b23",date:"Nov 24 2026, 16:30:44",service:"Teams",type:"Manual",state:"ok",advice:"",out:outOk("d.ng@northpeakbuilders.ca","16:30:21",5)},
+  {id:"9a1b3c5d-2e4f-4a6b-8c0d-1e2f3a4b5c34",date:"Nov 24 2026, 16:12:09",service:"Teams",type:"Manual",state:"Failed",advice:ADVICE_DENIED,out:outFail("tom.silva@northpeakbuilders.ca","16:11:55")},
+  {id:"4f6e8d0c-3b5a-4c7e-9d1f-2a3b4c5d6e45",date:"Nov 10 2026, 09:15:37",service:"Teams",type:"Manual",state:"ok",advice:"",out:outOk("d.ng@northpeakbuilders.ca","09:15:12",4)}
+];
+const isGreen = u => u.sip.trim().toLowerCase()===u.ext+"ms" && u.auth.trim()==="" && u.pw===u.goodPw;
+
+const tmTickets = [
+  {id:"tm1",user:"u2",num:"00482011",client:"North Peak Builders",title:"Priya can’t make or receive Teams calls",
+   quote:"Priya’s Teams calling stopped working after we set her up yesterday. Her dot in the portal is red.",
+   facts:["Contact: Derek, owner","User: Priya Shah, ext 214"],
+   ask:"Fix it in the portal.",task:"In Users, expand ▶ Priya Shah, find what’s wrong and save until her Registration dot turns green.",
+   doneText:"Priya’s SIP Username was missing the ms suffix. With 214ms saved, she’s registered.", check:()=>isGreen(tmUsers[1])},
+  {id:"tm2",user:"u3",num:"00482044",client:"North Peak Builders",title:"Marc’s registration is red",
+   quote:"Someone from our office tried to fix Marc’s Teams line themselves and now it’s red.",
+   facts:["Contact: Derek, owner","User: Marc Roy, ext 305","The password isn’t in the ticket: find it in NMS"],
+   ask:"Fix it in the portal.",task:"In NMS › User Devices, open the 305ms device and copy its Authentication Key. Then expand ▶ Marc Roy, check every field against the rules, use Set new password, paste the key and save until his dot turns green.",
+   doneText:"Marc had an Auth Username filled in and an old password. With Auth Username empty and the Authentication Key of 305ms from NMS saved, he’s registered.", check:()=>isGreen(tmUsers[2])},
+  {id:"tm3",num:"00482090",client:"North Peak Builders",title:"New hire doesn’t appear in Teams",
+   quote:"We hired Aisha on Monday. Dana ran the sync yesterday and it worked, but Aisha still isn’t showing up.",
+   facts:["Contact: Derek, owner","User: Aisha Khan, ext 220ms exists in Sonar","Derek checked Microsoft: Business Standard, Teams Phone Standard and Microsoft Calling Plan are assigned"],
+   ask:"Check Sync History. What’s the next step?",
+   choices:[
+     {t:"Add Aisha by hand in the Users list.",ok:false,fb:"Users come in through the sync. Adding her by hand won’t fix what stopped the sync from bringing her over."},
+     {t:"Ask their admin to remove or disable the Microsoft Calling Plan for Aisha, then have Dana run the sync again.",ok:true,fb:"Solved. The Nov 24 sync by Dana succeeded, so permissions aren’t the problem. Aisha has the right licenses and an ms extension, but the Calling Plan app conflicts with the Sonar integration and blocks the sync. It has to go before she can be enabled."},
+     {t:"Ask Derek to give Aisha an E365 license.",ok:false,fb:"There’s no license called E365. She already has Business Standard plus Teams Phone Standard, which is the right combination."},
+     {t:"Escalate to T2.",ok:false,fb:"You have everything you need: the sync works and one requirement is broken. The customer can fix it."}
+   ]},
+  {id:"tm4",num:"00482133",client:"North Peak Builders",title:"Sync failed this morning",
+   quote:"Tom ran the Teams sync twice this morning and it failed. He’s an administrator in your portal, so it should work. Can you just run it for us?",
+   facts:["Contact: Tom, IT"],
+   ask:"Open Show Sync History (▾ next to Sync Now) and check Administrative Users. What do you tell Tom?",
+   choices:[
+     {t:"Run Sync Now for them from our side.",ok:false,fb:"Neither T1 nor T2 can run a sync, even though the button shows. Only the customer’s administrators can."},
+     {t:"Tom has portal access but no role in Microsoft (“with roles: <none>”). Someone with Global Administrator, Teams Administrator or Skype for Business Administrator in Microsoft, like Dana, needs to run it.",ok:true,fb:"Solved. Tom is on Administrative Users, so he can press the button, but the Output shows no Microsoft role. Dana’s syncs worked with Global Administrator, so she can run it. Teams Administrator or Skype for Business Administrator would also work."},
+     {t:"Add Tom to Administrative Users.",ok:false,fb:"He’s already there. Portal access isn’t enough: what failed is his role in Microsoft, shown in the “with roles” line."},
+     {t:"Wait an hour and try again.",ok:false,fb:"It failed three times for the same reason. The Advice says Access denied, not a temporary problem."}
+   ]}
+];
+const tmState = {ticket:0, view:"users", nmsOpen:null, open:null, setPw:false, toast:"", picked:{}, menu:false, openJob:tmSync[0].id};
+
+function checkTmTasks(){ tmTickets.forEach(t=>{ if (t.check && !solved.has(t.id) && t.check()) markSolved(t.id); }); }
+
+function tmTop(title, sub){
+  return `<div class="tm-top"><div><h3>${title}</h3><p class="sub">${sub}</p></div>
+    <div class="split"><button class="main" data-syncnow>⚠ Sync Now - Changes Queued</button><button class="arrow" data-syncmenu aria-expanded="${tmState.menu}" aria-label="More sync options">▾</button>
+    ${tmState.menu?`<div class="menu"><button data-showhist>Show Sync History</button></div>`:""}</div></div>`;
+}
+function renderTMPane(){
+  const p = $("#tmPane");
+  document.querySelectorAll("#tmSide button").forEach(b=>b.setAttribute("aria-current", b.dataset.tm===tmState.view));
+  const tn = $("#tmToolName"); if (tn) tn.textContent = tmState.view==="nms" ? "NMS (Versature) · User Devices · northpeakbuilders.ca" : "net2phone portal · North Peak Builders";
+  let html = "";
+  if (tmState.view==="nms"){
+    const d = nmsDevices.find(x=>x.sys===tmState.nmsOpen);
+    html = `<div class="tm-top"><div><h3>User Devices (${DOMAIN})</h3><p class="sub">NMS is a separate tool. Click a device to open its Details. The Teams password is the Authentication Key of the device ending in ms.</p></div></div>` +
+      `<div class="scroll"><table><thead><tr><th>System Name</th><th>Owner</th><th>Device Type</th></tr></thead><tbody>` +
+      nmsDevices.map(x=>`<tr><td><button class="linkbtn" type="button" data-nms="${x.sys}" aria-expanded="${tmState.nmsOpen===x.sys}">sip:${esc(x.sys)}@${DOMAIN}</button></td><td>${esc(x.owner)}@${DOMAIN}</td><td>${esc(x.type)}</td></tr>`).join("") +
+      `</tbody></table></div>` +
+      (d ? `<div class="nms-details"><p class="fsec">Details</p><dl class="kv nms-kv"><dt>Device Name</dt><dd>sip:${esc(d.sys)}@${DOMAIN}</dd><dt>Owner</dt><dd>${esc(d.owner)}@${DOMAIN}</dd><dt>Device Type</dt><dd>${esc(d.type)}</dd><dt>Authentication Realm</dt><dd>versature.com</dd><dt>Authentication Key</dt><dd><code class="nms-key">${esc(d.key)}</code></dd></dl>
+        <div class="edit-actions"><button class="icon-btn" type="button" data-nmsbtn="Modify">Modify</button><button class="icon-btn" type="button" data-nmsbtn="Delete">Delete</button><button class="icon-btn" type="button" data-nmscancel>Cancel</button><button class="icon-btn nms-newkey" type="button" data-nmsbtn="New Key">New Key</button></div></div>` : "") +
+      `<p class="toast" role="status">${esc(tmState.toast)}</p>`;
+  } else if (tmState.view==="users"){
+    html = tmTop("Users","Expand a user with ▶ to see the form. Green is correct, red means a problem.") +
+      `<div class="scroll"><table><thead><tr><th></th><th>User</th><th>Service Type</th><th>SIP User</th><th>Registration</th><th>Teams Sync</th><th>Calls</th></tr></thead><tbody>` +
+      tmUsers.map(u=>{
+        const g=isGreen(u), o=tmState.open===u.id;
+        let r = `<tr><td><button class="exp" data-open="${u.id}" aria-expanded="${o}" aria-label="Expand ${esc(u.name)}">${o?"▼":"▶"}</button></td><td>${esc(u.name)}</td><td>Standard User</td><td>${esc(u.sip)}</td>
+          <td><span class="dot ${g?"ok":"bad"}" role="img" aria-label="${g?"Registered":"Not registered"}"></span></td><td><span class="dot ok" role="img" aria-label="Synced"></span></td><td class="calls"><span class="${g?"ok":"bad"}">↓</span><span class="ok">↑</span></td></tr>`;
+        if (o) r += `<tr class="form-row"><td colspan="7">
+            <p class="fsec">Teams</p>
+            <div class="fields">
+              <label>Select a User<span class="lockv">${esc(u.name)} (${esc(u.mail)}@${DOMAIN})</span></label>
+              <label>Phone Number (Canada) 🔒<span class="lockv">+1 ${esc(u.ext)}</span></label>
+            </div>
+            <p class="policy"><input type="checkbox" disabled> Override Teams Calling Policy</p>
+            <p class="fsec">Versature PBX</p>
+            <div class="fields">
+              <label>SIP Username *<span class="withdom"><input id="fSip" value="${esc(u._sip ?? u.sip)}" autocomplete="off"><span>@${DOMAIN}</span></span></label>
+              <label>Auth Username<input id="fAuth" value="${esc(u._auth ?? u.auth)}" autocomplete="off"></label>
+              <label>Password${tmState.setPw?`<input id="fPw" type="text" autocomplete="off" placeholder="New password">`:`<span class="lockv">••••••••••</span><button class="linkbtn" type="button" data-setpw>Set new password</button>`}</label>
+            </div>
+            <div class="edit-actions"><button class="trash" data-trash aria-label="Delete user">🗑</button><button class="icon-btn" data-cancel>Cancel</button><button class="save" data-save="${u.id}">Save</button></div></td></tr>`;
+        return r;
+      }).join("") + `</tbody></table></div><p class="toast" role="status">${esc(tmState.toast)}</p>`;
+  } else if (tmState.view==="admins"){
+    html = tmTop("Administrative Users","People who can run a sync in this portal. Portal access isn’t enough: their Microsoft account also needs an admin role.") +
+      `<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead><tbody>` +
+      tmAdmins.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.email)}</td><td>${esc(a.role)}</td></tr>`).join("") + `</tbody></table></div><p class="toast" role="status">${esc(tmState.toast)}</p>`;
+  } else {
+    html = tmTop("Sync Jobs","Every sync, newest first. Expand a row with ▶ to see the Advice and Output.") +
+      `<div class="scroll"><table><thead><tr><th></th><th>Date</th><th>Service</th><th>Type</th><th>State</th></tr></thead><tbody>` +
+      tmSync.map(s=>{
+        const o = tmState.openJob===s.id;
+        let r = `<tr><td><button class="exp" data-job="${s.id}" aria-expanded="${o}" aria-label="Expand sync job">${o?"▼":"▶"}</button></td><td style="white-space:nowrap">${esc(s.date)}</td><td>${s.service}</td><td>${s.type}</td><td>${s.state==="Failed"?`<span class="s-failed" style="font-weight:700">Failed</span>`:`<span class="s-ok" style="font-weight:700" aria-label="Succeeded">✓</span>`}</td></tr>`;
+        if (o) r += `<tr class="form-row"><td colspan="5"><dl class="kv"><dt>Sync Job Id</dt><dd>${s.id}</dd><dt>Advice</dt><dd>${s.advice?`<span class="warn-line">${esc(s.advice)}</span>`:"(none)"}</dd></dl><p class="fsec" style="font-size:13px">Output</p><pre class="out">${esc(s.out)}</pre></td></tr>`;
+        return r;
+      }).join("") + `</tbody></table></div><p class="toast" role="status">${esc(tmState.toast)}</p>`;
+  }
+  p.innerHTML = html;
+}
+function renderTM(){ renderCases("#tmCases", tmTickets, tmState); renderTMPane(); }
+function tmChoose(i){
+  const t = tmTickets[tmState.ticket], c = t.choices[i];
+  if (!solved.has(t.id)) logAttempt(t.id, c.ok);
+  const cls = c.ok ? "good" : "bad";
+  if (c.ok) markSolved(t.id);
+  tmState.picked[t.id] = {i,cls,text:c.fb};
+  renderTM();
+}
+$("#tmCases").addEventListener("click", e=>{
+  const tab = e.target.closest(".case-tab"); if (tab){ tmState.ticket=+tab.dataset.i; renderTM(); return; }
+  const c = e.target.closest(".choice"); if (c){ tmChoose(+c.dataset.c); return; }
+  if (e.target.closest("[data-next]")){ tmState.ticket++; renderTM(); }
+});
+$("#tmSide").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  Object.assign(tmState,{view:b.dataset.tm, toast:"", menu:false}); renderTMPane();
+});
+$("#tmPane").addEventListener("click", e=>{
+  const nd = e.target.closest("[data-nms]"); if (nd){ tmState.nmsOpen = tmState.nmsOpen===nd.dataset.nms ? null : nd.dataset.nms; tmState.toast=""; renderTMPane(); return; }
+  if (e.target.closest("[data-nmscancel]")){ tmState.nmsOpen=null; tmState.toast=""; renderTMPane(); return; }
+  const nb = e.target.closest("[data-nmsbtn]"); if (nb){ tmState.toast = nb.dataset.nmsbtn==="New Key" ? "Don’t press New Key: it replaces the key, and the Teams side would stop matching. In NMS you only read and copy." : `Don’t press ${nb.dataset.nmsbtn} here. In NMS you only read and copy the Authentication Key.`; renderTMPane(); return; }
+  if (e.target.closest("[data-syncnow]")){ tmState.menu=false; tmState.toast="Only the customer’s administrators can run a sync. Neither T1 nor T2 can, so tell the customer who on their side should run it."; renderTMPane(); return; }
+  if (e.target.closest("[data-syncmenu]")){ tmState.menu=!tmState.menu; renderTMPane(); return; }
+  if (e.target.closest("[data-showhist]")){ Object.assign(tmState,{view:"sync",menu:false,toast:""}); renderTMPane(); return; }
+  const j = e.target.closest("[data-job]"); if (j){ tmState.openJob = tmState.openJob===j.dataset.job ? null : j.dataset.job; renderTMPane(); return; }
+  const o = e.target.closest("[data-open]");
+  if (o){ tmUsers.forEach(u=>{delete u._sip; delete u._auth;}); tmState.open = tmState.open===o.dataset.open ? null : o.dataset.open; tmState.setPw=false; tmState.toast=""; renderTMPane(); const f=$("#fSip"); if(f) f.focus(); return; }
+  if (e.target.closest("[data-trash]")){ tmState.toast="Deleting the user isn’t part of this fix. Correct the form and save instead."; renderTMPane(); return; }
+  if (e.target.closest("[data-setpw]")){
+    const u=tmUsers.find(x=>x.id===tmState.open);
+    u._sip=$("#fSip").value; u._auth=$("#fAuth").value; tmState.setPw=true; renderTMPane();
+    const f=$("#fPw"); if(f) f.focus(); return;
+  }
+  if (e.target.closest("[data-cancel]")){ tmUsers.forEach(u=>{delete u._sip; delete u._auth;}); tmState.open=null; tmState.setPw=false; renderTMPane(); return; }
+  const sv = e.target.closest("[data-save]");
+  if (sv){
+    const u = tmUsers.find(x=>x.id===sv.dataset.save);
+    u.sip=$("#fSip").value; u.auth=$("#fAuth").value; delete u._sip; delete u._auth;
+    const pw=$("#fPw"); if (pw && pw.value) u.pw=pw.value;
+    tmTickets.forEach(t=>{ if (t.user===u.id && !solved.has(t.id)) logAttempt(t.id, isGreen(u)); });
+    tmState.open=null; tmState.setPw=false;
+    const wrongDev = nmsDevices.find(x=>x.owner===u.ext && x.key===u.pw && x.sys!==u.ext+"ms");
+    tmState.toast = isGreen(u) ? `Saved. ${u.name} is registered. (In the real portal, give it a couple of minutes to turn green.)`
+      : wrongDev ? `Saved, but that key belongs to ${wrongDev.sys} (${wrongDev.type}). Use the Authentication Key of the ${u.ext}ms device in NMS.`
+      : `Saved. ${u.name} still isn’t registered. Check SIP Username, Auth Username and the Authentication Key from NMS again.`;
+    checkTmTasks(); renderTM();
+  }
+});
+
+/* ---------- SCENARIOS ---------- */
+const scenarios = [
+  {id:"blocked",title:"Cedar Dental: “But it says Delivered!”",steps:[
+    {say:"Nadia at Cedar Dental calls: “We stopped getting missed-call emails yesterday.” Where do you start?",
+     opts:[["Open the SendGrid Dashboard to see overall delivery rates.",false,"The Dashboard shows global stats for everyone. It won’t tell you anything about Cedar Dental’s emails."],
+           ["Activity Feed: search her address in “To email address”, Last 30 Days.",true,"Right. The feed shows what happened to each email sent to her in the last 30 days."],
+           ["Escalate. Email delivery goes to T2.",false,"You have the tools to check this. Escalating first just makes the customer wait longer."]]},
+    {say:"You open the newest email. The first event under their Microsoft server is a green Delivered. What next?",
+     opts:[["Tell Nadia it was delivered and ask her to check spam.",false,"You stopped reading too early. Right under Delivered there’s a red Blocked, and the mailbox step is crossed out."],
+           ["Keep reading down to the last event.",true,"Right. The last event is Blocked, and the full response says “554 5.2.2 mailbox is full (quota exceeded)”."],
+           ["Delete her address from Bounces.",false,"Nothing says “previously bounced”. Read the whole Event History first."]]},
+    {say:"Nadia says: “Our IT says your emails are fine on their side.” What do you tell her?",
+     opts:[["“I’ll escalate this so someone can look deeper.”",false,"You already have the answer in the full response. Escalating here only adds a wait."],
+           ["Share the full response: the mailbox is full. Once they free up space, you delete the address from Blocks and the next email goes through.",true,"Right. Their own server’s message is hard to argue with, and the next step is clear for both sides."],
+           ["Ask her IT to allow @net2phone.ca.",false,"Whitelisting doesn’t help a full mailbox. The server refused the email for lack of space."]]}
+  ],end:"You read past the green Delivered, found the real reason and gave the customer a clear fix. No escalation needed."},
+  {id:"teams",title:"Priya: Teams calls not working",steps:[
+    {say:"Priya says Teams calling stopped for her this morning. In Users, her Registration dot is red. What do you do first?",
+     opts:[["Expand ▶ her user and check SIP Username and Auth Username.",true,"Right. The form decides registration, so start there."],
+           ["Open Show Sync History.",false,"Sync History helps when users are missing or syncs fail. A red dot on an existing user is about her form."],
+           ["Edit her Phone Number.",false,"Phone Number is locked and read-only. Just confirm the extension is right."]]},
+    {say:"SIP Username shows 214ms and Auth Username is empty. Both are right. What next?",
+     opts:[["Escalate. Everything looks correct.",false,"Not yet. When the fields are right, the most likely cause is a password that doesn’t match."],
+           ["Copy the Authentication Key of the 214ms device from NMS (Users › User Devices), paste it in Set new password, save and wait a couple of minutes.",true,"Right. The Teams password always comes from NMS. That’s the last T1 check on a red dot."],
+           ["Look up her password in Sonar and paste it in Set new password.",false,"Not Sonar. The Teams password is the Authentication Key of the ms device in NMS."],
+           ["Change the SIP Username to her email address.",false,"The SIP Username should be the extension plus ms, which it already is."]]},
+    {say:"You set the password and saved. Fifteen minutes later the dot is still red. What now?",
+     opts:[["Keep setting the password until it works.",false,"If the Authentication Key from NMS didn’t fix it, more attempts won’t either."],
+           ["Escalate to T2 with notes: SIP Username 214ms, Auth Username empty, NMS Authentication Key pasted at 10:20 AM, still red at 10:35 AM.",true,"Right. You’ve done every T1 check. This is a real escalation, and your notes save T2 from repeating your work."],
+           ["Tell Priya to use her mobile phone for now and close the ticket.",false,"A workaround is fine for today, but the ticket isn’t solved. It needs to go to T2."]]}
+  ],end:"Good escalation. You ruled out every T1 cause first and handed T2 exactly what you checked."},
+  {id:"old",title:"Maple CPA: an email from two months ago",steps:[
+    {say:"Lucie at Maple CPA asks why a staff member never got a password recovery email in mid-September. What do you do first?",
+     opts:[["Search the Activity Feed for their address, Last 30 Days.",true,"Right. September won’t be there, but you can see how their recent emails are doing."],
+           ["Ask T2 to pull September logs.",false,"The feed only keeps 30 days, and older emails don’t matter here. Start with what you can see."]]},
+    {say:"Nothing from September appears, but a password recovery email on Nov 3 shows Delivered, opened and clicked. What do you tell Lucie?",
+     opts:[["“That email was never sent.”",false,"You can’t know that. The feed only covers the last 30 days."],
+           ["Explain the feed keeps 30 days, and that the Nov 3 email was delivered and used, so emails are reaching them now.",true,"Right. Honest about the limit, and reassuring with evidence."],
+           ["“I’ll open a ticket with SendGrid.”",false,"There’s nothing for SendGrid to investigate. Delivery to this address works."]]}
+  ],end:"You set the right expectation and showed the customer their email works today."}
+];
+const scState = {s:0, step:0, picked:null, done:false};
+function renderScen(){
+  $("#scenPick").innerHTML = scenarios.map((s,i)=>`<button class="case-tab" aria-pressed="${i===scState.s}" data-s="${i}"><span class="tick" style="${rec.scen[s.id]&&rec.scen[s.id].done?"background:var(--gold);color:var(--on-gold)":""}">✓</span>${esc(s.title)}</button>`).join("");
+  const sc = scenarios[scState.s];
+  const trail = sc.steps.map((_,i)=>`<i class="${i<=scState.step||scState.done?"on":""}"></i>`).join("");
+  if (scState.done){
+    $("#stage").innerHTML = `<div class="trail">${trail}</div><div class="finish"><h3>Case closed</h3><p style="margin:0">${esc(sc.end)}</p></div><button class="next" data-restart>Run it again</button>`;
+    return;
+  }
+  const st = sc.steps[scState.step], pk = scState.picked;
+  $("#stage").innerHTML = `<div class="trail">${trail}</div><p class="say">${esc(st.say)}</p><div class="choices">` +
+    st.opts.map((o,i)=>`<button class="choice ${pk&&pk.i===i?(o[1]?"right":"wrong"):""}" data-o="${i}">${esc(o[0])}</button>`).join("") +
+    `</div><div class="fb ${pk?"show "+(st.opts[pk.i][1]?"good":"bad"):""}" role="status">${pk?esc(st.opts[pk.i][2]):""}</div>` +
+    (pk && st.opts[pk.i][1] ? `<button class="next" data-cont>${scState.step<sc.steps.length-1?"Continue":"Close the case"}</button>` : "");
+}
+$("#scenPick").addEventListener("click", e=>{ const b=e.target.closest("[data-s]"); if(!b) return; Object.assign(scState,{s:+b.dataset.s,step:0,picked:null,done:false}); renderScen(); });
+$("#stage").addEventListener("click", e=>{
+  const o = e.target.closest("[data-o]");
+  if (o){
+    const sc = scenarios[scState.s], ok = sc.steps[scState.step].opts[+o.dataset.o][1];
+    const r = rec.scen[sc.id] || (rec.scen[sc.id] = {wrong:0, done:false, start:Date.now(), end:null});
+    if (!r.done && !ok){ r.wrong++; saveRec(); }
+    scState.picked={i:+o.dataset.o}; renderScen(); return;
+  }
+  if (e.target.closest("[data-cont]")){
+    const sc=scenarios[scState.s];
+    if (scState.step<sc.steps.length-1){ scState.step++; scState.picked=null; }
+    else { scState.done=true; const r = rec.scen[sc.id] || (rec.scen[sc.id] = {wrong:0, done:false, start:Date.now(), end:null}); if (!r.done){ r.done=true; r.end=Date.now(); saveRec(); } }
+    renderScen(); return;
+  }
+  if (e.target.closest("[data-restart]")){ Object.assign(scState,{step:0,picked:null,done:false}); renderScen(); }
+});
+
+/* ---------- SOLVE OR ESCALATE ---------- */
+const cards = [
+  ["An email is Not Delivered. Its Event History says Dropped: “previously bounced”, and the address is on Bounces.","solve","Delete it from Bounces (checkbox, 1 Selected, Delete). Then tell the customer to fix the reason on their side, if there is one."],
+  ["An email shows Delivered to the customer’s Google server, with no Blocked after it, but the customer says it never reached the inbox.","solve","Their mail platform filtered it. Ask them to check spam and trash, and their IT to allow @net2phone.ca."],
+  ["An email shows Delivered, then Blocked. The full response says “mailbox is full (quota exceeded)”.","solve","Tell the customer to free up mailbox space. Once they have, delete the address from Blocks."],
+  ["A customer wants you to read them the exact text of a notification email.","solve","SendGrid never shows the body. Confirm the subject, when it was sent and when it was delivered."],
+  ["The V-Mail emails show Delivered and opened, but the customer gets the audio without the transcription.","solve","Delivery works. Check the transcription and language settings in NMS."],
+  ["In Suppressions you can see the address on Bounces, but there’s no checkbox or Delete option.","solve","Not a T2 case: message Frank so he adjusts your SendGrid profile, then delete it yourself."],
+  ["A Teams user’s dot is red and the SIP Username is just the extension, with no ms.","solve","Add the ms suffix, save, wait a couple of minutes and confirm the dot turns green."],
+  ["A Teams user’s dot is red. SIP Username and Auth Username are right, you pasted the ms device’s Authentication Key from NMS, and it’s still red 15 minutes later.","escalate","You’ve done every T1 check. Escalate with notes on what you checked and when."],
+  ["A new hire doesn’t appear after a successful sync. The customer says the user has a Microsoft Calling Plan assigned.","solve","Calling Plan conflicts with the integration. The customer removes or disables it, then an admin syncs again."],
+  ["A sync failed. The Output says “with roles: <none>” and the Advice says Access denied.","solve","That person has no Microsoft admin role. Someone with Global Administrator, Teams Administrator or Skype for Business Administrator needs to run it."],
+  ["A sync failed. “with roles” shows Global Administrator, the user has the right licenses, an ms extension and no Calling Plan, and the Advice doesn’t explain it.","escalate","Every T1 check passed. Escalate with the Sync Job Id, date, Advice and Output, and the requirements you checked."],
+  ["A customer asks you to press Sync Now for them because their admin is on vacation.","solve","Neither T1 nor T2 can run a sync. Point them to another person in Administrative Users who also has a Microsoft admin role."]
+];
+const gState = {i:0, right:0, picked:null};
+function renderGame(){
+  if (gState.i >= cards.length){
+    $("#game").innerHTML = `<div class="card"><div class="count"><span>Round complete</span></div><p class="case">${gState.right} of ${cards.length} called correctly.</p><p style="color:var(--muted);margin:0 0 18px">Notice the pattern: T1 escalates only after every T1 check is done, and always with notes.</p><button class="next" data-again>Play again</button></div>`;
+    return;
+  }
+  const [txt, ans, why] = cards[gState.i], pk = gState.picked;
+  const cls = k => !pk ? "" : (k===ans ? "pick-right" : (k===pk ? "pick-wrong" : ""));
+  $("#game").innerHTML = `<div class="card"><div class="count"><span>Case ${gState.i+1} of ${cards.length}</span><span>${gState.right} correct</span></div>
+    <p class="case">${esc(txt)}</p>
+    <div class="vote"><button class="solve ${cls("solve")}" data-v="solve" ${pk?"disabled":""}>Solve at T1</button><button class="esc ${cls("escalate")}" data-v="escalate" ${pk?"disabled":""}>Escalate to T2</button></div>
+    <div class="fb ${pk?"show "+(pk===ans?"good":"bad"):""}" role="status">${pk?(pk===ans?"Correct. ":"Not this time. ")+esc(why):""}</div>
+    ${pk?`<button class="next" data-gnext>${gState.i<cards.length-1?"Next case":"See score"}</button>`:""}</div>`;
+}
+$("#game").addEventListener("click", e=>{
+  const v = e.target.closest("[data-v]");
+  if (v && !gState.picked){
+    gState.picked=v.dataset.v; const ok = gState.picked===cards[gState.i][1]; if (ok) gState.right++;
+    if (!rec.game.done && rec.game.answers[gState.i] == null){ rec.game.answers[gState.i] = ok; saveRec(); }
+    renderGame(); return;
+  }
+  if (e.target.closest("[data-gnext]")){
+    gState.i++; gState.picked=null;
+    if (gState.i >= cards.length && !rec.game.done){ rec.game.done = true; saveRec(); }
+    renderGame(); return;
+  }
+  if (e.target.closest("[data-again]")){ Object.assign(gState,{i:0,right:0,picked:null}); renderGame(); }
+});
+
+/* ---------- results + export (same CSV columns as v1 and v2, so the facilitator panel keeps working) ---------- */
+const allTickets = [...sgTickets.map(t=>["SendGrid",t]), ...tmTickets.map(t=>["Teams",t])];
+TOTAL = allTickets.length;
+const mins = (a,b) => (a && b) ? Math.max(0.1, Math.round((b-a)/6000)/10) : "";
+function buildRows(){
+  const rows = [];
+  allTickets.forEach(([sec,t])=>{
+    const it = rec.items[t.id] || {};
+    const status = solved.has(t.id) ? "Solved" : (it.start ? "In progress" : "Not started");
+    rows.push({section:sec, id:t.id, item:t.title, result:status,
+      first: it.first===true ? "Yes" : (it.first===false ? "No" : ""),
+      wrong: it.start ? (it.wrong||0) : "", minutes: mins(it.start, it.end)});
+  });
+  scenarios.forEach(s=>{
+    const r = rec.scen[s.id];
+    rows.push({section:"Scenario", id:"sc-"+s.id, item:s.title,
+      result: r ? (r.done ? "Completed" : "In progress") : "Not started",
+      first: r && r.done ? (r.wrong===0 ? "Yes" : "No") : "", wrong: r ? r.wrong : "", minutes: r ? mins(r.start, r.end) : ""});
+  });
+  cards.forEach((c,i)=>{
+    const a = rec.game.answers[i];
+    rows.push({section:"Solve or escalate", id:"g"+(i+1), item:c[0],
+      result: a===true ? "Correct" : (a===false ? "Incorrect" : "Not answered"),
+      first: a===true ? "Yes" : (a===false ? "No" : ""), wrong: a===false ? 1 : (a===true ? 0 : ""), minutes:""});
+  });
+  return rows;
+}
+function toCSV(){
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const head = ["participant","team","exported_at","section","item_id","item","result","first_try","wrong_answers","minutes"];
+  const now = new Date().toISOString();
+  return [head.join(","), ...buildRows().map(r=>[rec.group, rec.members, now, r.section, r.id, r.item, r.result, r.first, r.wrong, r.minutes].map(q).join(","))].join("\n");
+}
+function renderResults(){
+  $("#whoName").textContent = rec.group || "–";
+  $("#resWho").textContent = rec.group ? `${rec.group}${rec.members ? " · " + rec.members : ""}` : "";
+  const rows = buildRows(), tix = rows.filter(r=>r.section==="SendGrid"||r.section==="Teams");
+  const firstOk = tix.filter(r=>r.first==="Yes").length;
+  const gameAns = rec.game.answers.filter(a=>a!=null);
+  const scenDone = scenarios.filter(s=>rec.scen[s.id] && rec.scen[s.id].done).length;
+  $("#resStats").innerHTML = [
+    [`${solved.size}/${TOTAL}`,"tickets solved"],
+    [`${firstOk}/${TOTAL}`,"right on the first try"],
+    [`${scenDone}/${scenarios.length}`,"scenarios completed"],
+    [`${gameAns.filter(Boolean).length}/${cards.length}`,"solve-or-escalate calls correct"]
+  ].map(s=>`<div class="stat"><div class="ring">${s[0]}</div><span>${s[1]}</span></div>`).join("");
+  $("#resTable").innerHTML = `<table><thead><tr><th>Section</th><th>Item</th><th>Result</th><th>First try</th><th>Wrong answers</th><th>Minutes</th></tr></thead><tbody>` +
+    rows.filter(r=>r.section!=="Solve or escalate").map(r=>`<tr><td>${esc(r.section)}</td><td>${esc(r.item)}</td><td>${esc(r.result)}</td><td>${esc(r.first)}</td><td>${esc(r.wrong)}</td><td>${esc(r.minutes)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+const slug = s => (s||"participant").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "participant";
+$("#btnDownload").addEventListener("click", ()=>{
+  try {
+    const blob = new Blob(["\uFEFF" + toCSV()], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `t1-lab-results-${slug(rec.group)}-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    $("#sendMsg").textContent = "Downloaded. Send the file to your facilitator.";
+  } catch(e){ $("#sendMsg").textContent = "The download didn’t work on this computer. Use Copy results instead."; }
+});
+$("#btnCopy").addEventListener("click", async ()=>{
+  const text = toCSV();
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(_){}
+    ta.remove();
+  }
+  $("#sendMsg").textContent = "Copied. Paste it in a message to your facilitator.";
+});
+$("#btnReset").addEventListener("click", ()=>{
+  if (!confirm("Start over? This clears these results from this computer. Download them first if you haven’t.")) return;
+  try { localStorage.removeItem(REC_KEY); localStorage.removeItem(SOLVED_KEY); } catch(e){}
+  location.hash = "";
+  location.reload();
+});
+
+/* ---------- start gate ---------- */
+function showGate(){ $("#gate").hidden = false; setTimeout(()=>$("#gGroup").focus(), 0); }
+$("#gateForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const g = $("#gGroup").value.trim();
+  if (!g){ $("#gErr").textContent = "Enter your name so the facilitator can tell your results apart."; return; }
+  rec.group = g; rec.members = ""; saveRec();
+  $("#gate").hidden = true;
+  renderResults(); route();
+});
+
+/* ---------- routing ---------- */
+const views = ["sendgrid","teams","scenarios","escalate","results"];
+function route(){
+  const h = location.hash.replace("#","");
+  const v = views.includes(h) ? h : "sendgrid";
+  views.forEach(x=>document.getElementById("v-"+x).classList.toggle("on", x===v));
+  document.querySelectorAll("nav.tabs a").forEach(a=>{ if (a.dataset.view===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (v==="sendgrid") startTimer(sgTickets[sgState.ticket].id);
+  if (v==="teams") startTimer(tmTickets[tmState.ticket].id);
+  if (v==="results") renderResults();
+}
+window.addEventListener("hashchange", route);
+
+checkTmTasks();
+updateProgress();
+renderSG(); renderTM(); renderScen(); renderGame(); renderResults(); route();
+if (!rec.group) showGate();
+})();
+</script>
+</body>
+</html>
